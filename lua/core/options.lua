@@ -42,8 +42,13 @@ opt.updatetime = 250          -- ms of idle before CursorHold fires & swap is wr
 opt.timeoutlen = 550          -- ms to wait for the next key in a mapping sequence (e.g. `<leader>ff`)
 
 -- ── Completion & misc ───────────────────────────────────────────
-opt.completeopt = { "menu", "menuone", "noselect" }
-                              -- menu: show popup; menuone: even with one match; noselect: don't auto-pick
+opt.completeopt = { "menu", "menuone", "noselect", "popup", "fuzzy" }
+                              -- menu: show popup; menuone: even with one match;
+                              -- noselect: nothing pre-selected (typing keeps filtering);
+                              -- popup: side panel with the selected item's docs;
+                              -- fuzzy: forgiving matching (since nvim 0.11)
+opt.pumheight = 12            -- cap popup at 12 rows so it doesn't dominate the screen
+opt.shortmess:append("c")     -- mute "Pattern not found" / completion-progress chatter in cmdline
 opt.clipboard = "unnamedplus" -- yank/paste use the system clipboard (+ register) by default
 opt.mouse = "a"               -- enable mouse in all modes (resize splits, click to position cursor)
 

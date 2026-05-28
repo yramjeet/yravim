@@ -105,6 +105,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("yravim_lsp_attach", { clear = true }),
 	callback = function(args)
 		local buf = args.buf
+		local client = vim.lsp.get_client_by_id(args.data.client_id)
+
+		-- LSP completion is registered (omnifunc + manual <C-x><C-o>),
+		-- but autotrigger is OFF — our own engine in lua/core/completion.lua
+		-- drives the popup so it can merge LSP results with buffer keywords
+		-- and re-fire on backspace. Two autotriggers would race.
+		if client and client:supports_method("textDocument/completion") then
+			vim.lsp.completion.enable(true, client.id, buf, { autotrigger = false })
+		end
+
 		local function map(lhs, rhs, desc)
 			vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc, silent = true })
 		end

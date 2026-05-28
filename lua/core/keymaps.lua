@@ -78,6 +78,36 @@ map("v", ">", ">gv", { desc = "Indent right, keep selection" })
 -- Default behavior: pasting in visual mode replaces your yanked text.
 map("v", "p", '"_dP', { desc = "Paste without yanking the replaced text" })
 
+-- ── Completion popup navigation (insert mode) ──────────────────
+-- `expr = true` lets the keymap return a keystroke string that gets
+-- fed back into vim instead of executed as a command. This lets us
+-- conditionally substitute keys based on whether the popup is open.
+--
+-- The pattern:
+--   Tab    → next item if popup open, else literal Tab
+--   S-Tab  → prev item if popup open, else literal S-Tab
+--   CR     → accept selection ONLY if popup is open AND an item is
+--            highlighted (i.e. user pressed Tab first); otherwise plain CR
+--
+-- With `completeopt` containing "noselect", nothing is auto-highlighted,
+-- so CR keeps inserting newlines as normal — you only "interact with"
+-- the popup when you press Tab. Avoids the classic "CR ate my newline"
+-- frustration.
+map("i", "<Tab>", function()
+	return vim.fn.pumvisible() == 1 and "<C-n>" or "<Tab>"
+end, { expr = true, desc = "Popup: next / literal Tab" })
+
+map("i", "<S-Tab>", function()
+	return vim.fn.pumvisible() == 1 and "<C-p>" or "<S-Tab>"
+end, { expr = true, desc = "Popup: prev / literal S-Tab" })
+
+map("i", "<CR>", function()
+	if vim.fn.pumvisible() == 1 and vim.fn.complete_info({ "selected" }).selected ~= -1 then
+		return "<C-y>"            -- <C-y> = "accept current popup item"
+	end
+	return "<CR>"
+end, { expr = true, desc = "Popup: accept (if selected) / literal CR" })
+
 -- ── Custom plugins ──────────────────────────────────────────────
 -- File explorer: a floating-window picker over the current path. Lives
 -- at lua/plugins/explorer.lua. Lazy-required so the plugin module isn't

@@ -29,6 +29,7 @@ end
 require("core.options")
 require("core.keymaps")
 require("core.autocmds")
+require("core.completion").setup()
 
 -- Apply our colorscheme. Must come after `termguicolors = true` (set in
 -- options.lua) — otherwise hex colors fall back to a 16-color palette.
