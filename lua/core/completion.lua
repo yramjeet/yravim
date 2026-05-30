@@ -146,6 +146,10 @@ local function do_trigger()
 	if triggering then return end
 	if vim.fn.pumvisible() == 1 then return end  -- popup up, let Vim filter
 	if vim.fn.mode() ~= "i" then return end
+	-- Skip prompt/scratch/terminal/quickfix buffers — completion in the
+	-- explorer / fuzzyfinder / livegrep prompts is just noise. Normal
+	-- file buffers have buftype == "".
+	if vim.bo.buftype ~= "" then return end
 
 	local prefix, start_col = word_prefix()
 	if #prefix == 0 then return end
